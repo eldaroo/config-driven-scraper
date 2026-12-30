@@ -1,0 +1,43 @@
+{
+  "name": "Fixture Shop",
+  "base_url": "http://127.0.0.1:4173",
+  "start": {
+    "discover": { "selector": "nav.categories a", "exclude": ["/account"] }
+  },
+  "auth": {
+    "login_url": "/account/login",
+    "username_selector": "#username",
+    "password_selector": "#password",
+    "submit_selector": "button[type=submit]",
+    "success_selector": ".signed-in",
+    "username_env": "FIXTURE_USERNAME",
+    "password_env": "FIXTURE_PASSWORD"
+  },
+  "item_selector": "li.product",
+  "fields": {
+    "title": { "from": "text", "selector": "h2", "required": true },
+    "price": {
+      "from": "text",
+      "selector": ".price ins, .price > .amount",
+      "transform": [{ "type": "number", "decimal": "," }],
+      "required": true
+    },
+    "sku": { "from": "attribute", "selector": "button", "attributes": ["data-sku"] },
+    "image": {
+      "from": "attribute",
+      "selector": "img",
+      "attributes": ["data-srcset", "srcset", "src"],
+      "transform": [{ "type": "largest_srcset" }, { "type": "absolute_url" }]
+    },
+    "url": {
+      "from": "attribute",
+      "selector": "a",
+      "attributes": ["href"],
+      "transform": [{ "type": "absolute_url" }]
+    },
+    "category": { "from": "page_url", "transform": [{ "type": "match", "pattern": "/category/([^/?]+)" }] },
+    "currency": { "from": "constant", "value": "ARS" }
+  },
+  "pagination": { "next_selector": "a.next", "max_pages": 10 },
+  "limits": { "concurrency": 2, "delay_ms": 100 }
+}
